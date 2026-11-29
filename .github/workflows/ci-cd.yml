@@ -60,7 +60,7 @@ jobs:
       MONGO_URI: mongodb://127.0.0.1:27017
       DB_NAME: cinema_booking
       JWT_SECRET: ci-test-secret
-      PORT: 3000
+      PORT: 3001  
 
     steps:
       - name: Checkout repository
@@ -113,7 +113,7 @@ jobs:
           SERVER_PID=$!
 
           for i in $(seq 1 30); do
-            if curl -fs http://127.0.0.1:3000/api/health; then
+            if curl -fs http://127.0.0.1:3001/api/health; then
               echo
               echo "Backend health check passed"
               exit 0
