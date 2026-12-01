@@ -7,7 +7,6 @@ A full-stack web app where customers browse movies, pick seats on a live seat ma
 > Academic project. Online payment is not included.
 
 
-
 ## ✨ Features
 
 **Customer**
@@ -64,16 +63,62 @@ Browser ──► React + Vite (5174) ──REST──► Express API (3001) ─
 (Each booking belongs to a showtime, which links a movie to a hall)
 
  
+## 🚀 Quick Start (Docker, Recommended)
 
-## 🚀 Quick Start
+**Requirements:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) and [Git](https://git-scm.com/). Node.js is **not required** when using Docker.
 
-Requires **Docker Desktop** (Node.js 22+ only if running without Docker).
+### 1. Clone the project
 
 ```bash
 git clone <repository-url>
 cd cinema-booking-system
+```
+
+### 2. Create the `.env` file
+
+Copy the provided `.env.example` file to `.env`:
+
+**Windows (PowerShell):**
+
+```powershell
+copy .env.example .env
+```
+
+**macOS / Linux:**
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` and set `JWT_SECRET` to a secure random string:
+
+```env
+JWT_SECRET=replace-with-a-long-random-string
+```
+
+> ⚠️ `.env` contains local configuration and must not be committed to Git. Only `.env.example` is included in the repository.
+
+### 3. Start the application
+
+From the project root:
+
+```bash
 docker compose up --build
 ```
+
+The first build may take a few minutes.
+
+### 4. Initialise the demo database
+
+After the containers are running, open another terminal and run:
+
+```bash
+docker compose exec backend npm run seed
+```
+
+This creates the required demonstration data, including users, movies, halls, showtimes and bookings. Existing records are not duplicated.
+
+### 5. Open the application
 
 | Service | URL |
 |---|---|
@@ -81,19 +126,136 @@ docker compose up --build
 | Backend API | http://localhost:3001/api |
 | WebSocket | ws://localhost:3001 |
 
-Stop with `docker compose down`. Demo data (1 cinema, 3 halls, sample movies, showtimes, users and bookings) is seeded without duplicating existing records.
-
-| Area | Command | Purpose |
-|---|---|---|
-| **Development** | `npm run dev` | Start development server |
-| | `npm start` | Start production server |
-| | `npm run seed` | Seed database |
+### 6. Log in with a demo account
 
 | Role | Email | Password |
 |---|---|---|
 | Administrator | `admin@cinema.local` | `Admin123!` |
 | Customer | `customer@cinema.local` | `Customer123!` |
-<img width="500" alt="image" src="https://github.com/user-attachments/assets/0e1074ae-689c-4418-8ae4-6196e598ae5c" />
+
+### 7. Stop the application
+
+Press `Ctrl+C`, or run:
+
+```bash
+docker compose down
+```
+
+> ⚠️ **Do not use `docker compose down -v` unless you intentionally want to delete the MongoDB volume and its data.**
+
+## 🗄️ Database
+
+MongoDB runs inside Docker, so no separate MongoDB installation is required.
+
+### Seed Demo Data
+
+To initialise or re-run the demonstration data:
+
+```bash
+docker compose exec backend npm run seed
+```
+
+The seed script creates the required sample users, movies, halls, showtimes and bookings while avoiding duplicate records.
+
+### MongoDB Compass (Optional)
+
+MongoDB can be accessed from the host machine using:
+
+```text
+mongodb://localhost:27019
+```
+
+Database:
+
+```text
+cinema_booking
+```
+
+| Connection | Address |
+|---|---|
+| Backend container | `mongodb://mongodb:27017` |
+| MongoDB Compass / host machine | `mongodb://localhost:27019` |
+
+Port `27019` on the host is mapped to MongoDB's port `27017` inside the container.
+
+MongoDB data is stored in the Docker volume:
+
+```text
+cinema-booking-system_mongo_data
+```
+
+The volume persists when containers are stopped, rebuilt or recreated.
+
+
+## 🧑‍💻 Local Development
+
+This option runs the frontend and backend directly with Node.js instead of using the Docker application containers. MongoDB can either be installed locally or run separately in Docker.
+
+**Requirements:** Node.js 22+ and a running MongoDB instance.
+
+### 1. Start MongoDB
+
+One option is to run MongoDB using Docker:
+
+```bash
+docker run -d --name cinema-mongo -p 27017:27017 -v cinema-mongo-data:/data/db mongo:8
+```
+
+### 2. Start the Backend
+
+In the first terminal:
+
+```bash
+cd backend
+npm install
+```
+
+Create `backend/.env`:
+
+```env
+PORT=3001
+MONGO_URI=mongodb://localhost:27017
+DB_NAME=cinema_booking
+JWT_SECRET=replace-with-a-long-random-string
+CLIENT_ORIGIN=http://localhost:5173
+CINEMA_TIMEZONE=Asia/Kuala_Lumpur
+SHOWTIME_CLEANING_MINUTES=20
+```
+
+Seed the database and start the backend:
+
+```bash
+npm run seed
+npm run dev
+```
+<img width="500" alt="Cinema Booking System screenshot" src="https://github.com/user-attachments/assets/0e1074ae-689c-4418-8ae4-6196e598ae5c" />
+
+### 3. Start the Frontend
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open the URL shown by Vite, usually:
+
+```text
+http://localhost:5173
+```
+
+### Development Commands
+
+| Area | Command | Purpose |
+|---|---|---|
+| Backend | `npm install` | Install dependencies |
+| Backend | `npm run dev` | Start development server |
+| Backend | `npm start` | Start production server |
+| Backend | `npm run seed` | Seed the database |
+| Frontend | `npm install` | Install dependencies |
+| Frontend | `npm run dev` | Start Vite development server |
 
 
 ## 🔐 Roles & Security
