@@ -1,4 +1,4 @@
-<img width="940" height="330" alt="image" src="https://github.com/user-attachments/assets/a62af70b-9cd2-4ebb-b8db-d31e5ba1d63e" /># 🎬 CINEMAX — Cinema Booking System
+# 🎬 CINEMAX — Cinema Booking System
 
 A full-stack web app where customers browse movies, pick seats on a live seat map and manage their bookings, while administrators manage movies, halls, showtimes, users and bookings.
 
@@ -93,6 +93,8 @@ Stop with `docker compose down`. Demo data (1 cinema, 3 halls, sample movies, sh
 |---|---|---|
 | Administrator | `admin@cinema.local` | `Admin123!` |
 | Customer | `customer@cinema.local` | `Customer123!` |
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/0e1074ae-689c-4418-8ae4-6196e598ae5c" />
+
 
 ## 🔐 Roles & Security
 
